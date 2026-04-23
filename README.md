@@ -18,6 +18,7 @@ TechShop is a high-performance, aesthetically pleasing electronics e-commerce pl
 - **Category Management:** Manage categories with custom images and automated slug generation.
 - **Order Management:** View and update order statuses (Pending, Processing, Shipped, Delivered).
 - **User Management:** Monitor registered customers and their activities.
+- **Ads Management:** Configure site banners and promotional content through AdsSettings.
 
 ## 🛠️ Tech Stack
 - **Backend:** PHP 8.x
@@ -30,84 +31,139 @@ TechShop is a high-performance, aesthetically pleasing electronics e-commerce pl
 ```mermaid
 classDiagram
     class User {
-        +int id
-        +string username
-        +string email
-        +string password
-        +enum role
-        +datetime created_at
-        +isLoggedIn()
-        +isAdmin()
+        +Long id
+        +String role
+        +String firstName
+        +String lastName
+        +String email
+        +String phoneNumber
+        +String passwordHash
+        +Address billingAddress
+        +Address shippingAddress
+        +login()
+        +updateProfile()
+    }
+
+    class Customer {
+        +Cart cart
+        +Wishlist wishlist
+        +placeOrder()
+        +addToCart(product)
+        +removeFromCart(productId)
+        +addToWishlist(product)
+        +moveToCart(productId)
+    }
+
+    class Admin {
+        +addProduct(product)
+        +updateProduct(productId, data)
+        +deleteProduct(productId)
+        +approveOrder(orderId)
+        +updateOrderStatus(orderId, status)
+        +manageCategories()
     }
 
     class Product {
-        +int id
-        +int category_id
-        +string name
-        +string description
-        +decimal price
-        +int stock
-        +string image
-        +bool is_active
-        +getAverageRating()
+        +Long id
+        +String name
+        +String description
+        +Double price
+        +Integer stockQuantity
+        +String imageUrl
+        +Double rating
+        +Category category
+        +List~Review~ reviews
     }
 
     class Category {
-        +int id
-        +string name
-        +string slug
-        +string image
+        +Long id
+        +String name
+        +String icon
+        +List~Product~ products
     }
 
-    class Order {
-        +int id
-        +int user_id
-        +decimal total_amount
-        +enum status
-        +string address
-        +datetime created_at
+    class Cart {
+        +Long id
+        +User user
+        +List~CartItem~ items
+        +getTotal()
+        +addItem(product, quantity)
+        +removeItem(productId)
     }
 
-    class OrderItem {
-        +int id
-        +int order_id
-        +int product_id
-        +int quantity
-        +decimal unit_price
-    }
-
-    class Review {
-        +int id
-        +int rating
-        +text comment
+    class CartItem {
+        +Long id
+        +Product product
+        +Integer quantity
     }
 
     class Wishlist {
-        +int id
-        +int product_id
+        +Long id
+        +User user
+        +List~Product~ products
+        +addProduct(product)
+        +removeProduct(productId)
     }
 
-    class Message {
-        +int id
-        +string name
-        +text message
+    class Order {
+        +Long id
+        +User user
+        +DateTime orderDate
+        +Double totalAmount
+        +OrderStatus status
+        +String shippingAddress
+        +List~OrderItem~ items
     }
 
-    class Setting {
-        +string setting_key
-        +text setting_value
+    class OrderItem {
+        +Long id
+        +Product product
+        +Integer quantity
+        +Double priceAtPurchase
     }
 
-    User "1" -- "0..*" Order : places
+    class Review {
+        +Long id
+        +User user
+        +Integer rating
+        +String comment
+        +DateTime createdAt
+    }
+
+    class AdsSettings {
+        +Long id
+        +String bannerUrl
+        +String targetUrl
+        +String position
+        +Boolean isActive
+        +DateTime startDate
+        +DateTime endDate
+        +updateAds()
+    }
+
+    User <|-- Customer
+    User <|-- Admin
     User "1" -- "0..*" Review : writes
-    User "1" -- "0..*" Wishlist : saves
-    User "1" -- "0..*" Message : sends
-    User "1" -- "0..*" Setting : configures (Admin)
+    User "1" -- "0..*" Order : places
+    
+    Customer "1" -- "0..1" Cart : possesses
+    Customer "1" -- "0..1" Wishlist : manages
+    
     Category "1" -- "0..*" Product : contains
-    Order "1" -- "1..*" OrderItem : includes
-    Product "1" -- "0..*" OrderItem : ordered_in
-    Product "1" -- "0..*" Review : reviewed_in
-    Product "1" -- "0..*" Wishlist : wishlisted_in
+    Product "1" -- "0..*" Review : receives
+    
+    Cart "1" -- "0..*" CartItem : contains
+    CartItem "*" -- "1" Product : references
+    
+    Wishlist "*" -- "*" Product : saves
+    
+    Admin "1" -- "0..*" Product : manages
+    Admin "1" -- "0..*" Category : manages
+    Admin "1" -- "0..*" Order : approves
+    Admin "1" -- "0..*" AdsSettings : manages
+    
+    Order "1" -- "1..*" OrderItem : consists of
+    OrderItem "*" -- "1" Product : snapshot of
 ```
 
 ## ⚙️ Installation
