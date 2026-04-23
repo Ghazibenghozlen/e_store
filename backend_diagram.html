@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EStore Backend Class Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f3f6ff;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #FF6F61;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #FF6F61;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        #diagram {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="index.php" class="back-link">← Back to EStore</a>
+        <h1>Backend Architecture Diagram</h1>
+        <div id="diagram" class="mermaid">
+            classDiagram
+            class User {
+            +Long id
+            +String role
+            +String firstName
+            +String lastName
+            +String email
+            +String phoneNumber
+            +String passwordHash
+            +Address billingAddress
+            +Address shippingAddress
+            +login()
+            +updateProfile()
+            }
+
+            class Customer {
+            +Cart cart
+            +Wishlist wishlist
+            +placeOrder()
+            +addToCart(product)
+            +removeFromCart(productId)
+            +addToWishlist(product)
+            +moveToCart(productId)
+            }
+
+            class Admin {
+            +addProduct(product)
+            +updateProduct(productId, data)
+            +deleteProduct(productId)
+            +approveOrder(orderId)
+            +updateOrderStatus(orderId, status)
+            +manageCategories()
+            }
+
+            class Product {
+            +Long id
+            +String name
+            +String description
+            +Double price
+            +Integer stockQuantity
+            +String imageUrl
+            +Double rating
+            +Category category
+            +List~Review~ reviews
+            }
+
+            class Category {
+            +Long id
+            +String name
+            +String icon
+            +List~Product~ products
+            }
+
+            class Cart {
+            +Long id
+            +User user
+            +List~CartItem~ items
+            +getTotal()
+            +addItem(product, quantity)
+            +removeItem(productId)
+            }
+
+            class CartItem {
+            +Long id
+            +Product product
+            +Integer quantity
+            }
+
+            class Wishlist {
+            +Long id
+            +User user
+            +List~Product~ products
+            +addProduct(product)
+            +removeProduct(productId)
+            }
+
+            class Order {
+            +Long id
+            +User user
+            +DateTime orderDate
+            +Double totalAmount
+            +OrderStatus status
+            +String shippingAddress
+            +List~OrderItem~ items
+            }
+
+            class OrderItem {
+            +Long id
+            +Product product
+            +Integer quantity
+            +Double priceAtPurchase
+            }
+
+            class Review {
+            +Long id
+            +User user
+            +Integer rating
+            +String comment
+            +DateTime createdAt
+            }
+
+            class AdsSettings {
+            +Long id
+            +String bannerUrl
+            +String targetUrl
+            +String position
+            +Boolean isActive
+            +DateTime startDate
+            +DateTime endDate
+            +updateAds()
+            }
+
+            User <|-- Customer
+            User <|-- Admin
+            User "1" -- "0..*" Review : writes
+            User "1" -- "0..*" Order : places
+            
+            Customer "1" -- "0..1" Cart : possesses
+            Customer "1" -- "0..1" Wishlist : manages
+            
+            Category "1" -- "0..*" Product : contains
+            Product "1" -- "0..*" Review : receives
+            
+            Cart "1" -- "0..*" CartItem : contains
+            CartItem "*" -- "1" Product : references
+            
+            Wishlist "*" -- "*" Product : saves
+            
+            Admin "1" -- "0..*" Product : manages
+            Admin "1" -- "0..*" Category : manages
+            Admin "1" -- "0..*" Order : approves
+            Admin "1" -- "0..*" AdsSettings : manages
+            
+            Order "1" -- "1..*" OrderItem : consists of
+            OrderItem "*" -- "1" Product : snapshot of
+        </div>
+    </div>
+        <script>
+            mermaid.initialize({ startOnLoad: true });
+        </script>
+</body>
+
+</html>
